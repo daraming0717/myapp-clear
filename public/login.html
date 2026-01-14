@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>로그인 | Mind-Buddy</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* 기존 스타일 유지 */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .form-wrapper {
+      background: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      width: 100%;
+      max-width: 400px;
+    }
+    .form-wrapper h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #333;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #555;
+      font-weight: 600;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 5px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: transform 0.2s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+    }
+    .login-link {
+      text-align: center;
+      margin-top: 20px;
+      color: #666;
+      font-size: 14px;
+    }
+    .login-link a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .message {
+      margin-top: 20px;
+      text-align: center;
+    }
+    .message.success {
+      background: #d4edda;
+      color: #155724;
+      padding: 12px;
+      border-radius: 5px;
+    }
+    .message.error {
+      background: #f8d7da;
+      color: #721c24;
+      padding: 12px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-wrapper">
+    <h1>로그인</h1>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="email">이메일</label>
+        <input type="email" id="email" placeholder="example@example.com" required />
+      </div>
+
+      <div class="form-group">
+        <label for="password">비밀번호</label>
+        <input type="password" id="password" placeholder="비밀번호 입력" required />
+      </div>
+
+      <button type="submit" class="btn-primary">로그인</button>
+    </form>
+
+    <div class="login-link">
+      계정이 없으신가요? <a href="/register.html">회원가입</a>
+    </div>
+
+    <div id="message" class="message" style="display: none;"></div>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const messageDiv = document.getElementById('message');
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ email, password }),
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.token) {
+          // 로그인 성공 - 토큰 및 사용자 정보 저장
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('user', JSON.stringify(data.user));
+
+          // ✅ 관리자면 admin.html로, 일반 유저는 home.html로
+          if (data.user.isAdmin) {
+            window.location.href = '/admin.html';
+          } else {
+            window.location.href = '/home.html';
+          }
+        } else {
+          // 오류 메시지 표시
+          messageDiv.classList.add('error');
+          messageDiv.classList.remove('success');
+          messageDiv.textContent = data.message || '로그인 실패';
+          messageDiv.style.display = 'block';
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        messageDiv.classList.add('error');
+        messageDiv.classList.remove('success');
+        messageDiv.textContent = '로그인 중 오류 발생';
+        messageDiv.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

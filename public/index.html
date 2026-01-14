@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mind-Buddy</title>
+</head>
+<body>
+  <div style="text-align: center; padding: 50px;">
+    <p>로딩 중...</p>
+  </div>
+
+  <script>
+    // 토큰 확인하여 자동 리다이렉트
+    const token = localStorage.getItem('token');
+    const userJson = localStorage.getItem('user');
+
+    if (!token || !userJson) {
+      // 로그인 안 되어 있으면 로그인 페이지로
+      window.location.href = '/login.html';
+    } else {
+      const user = JSON.parse(userJson);
+      
+      // ✅ 관리자 여부 확인 후 페이지 분기
+      if (user.isAdmin) {
+        window.location.href = '/admin.html';
+      } else {
+        window.location.href = '/home.html';
+      }
+    }
+  </script>
+</body>
+</html>

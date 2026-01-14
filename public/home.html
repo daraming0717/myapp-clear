@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>홈 | Mind-Buddy</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+
+    .header-container {
+      position: fixed;
+      top: 20px;
+      right: 40px;
+      z-index: 1000;
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+
+    .btn-logout {
+      padding: 10px 25px;
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .btn-logout:hover {
+      background: #ff5252;
+    }
+
+    .btn-admin {
+      padding: 10px 25px;
+      background: #ffd700;
+      color: #333;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .btn-admin:hover {
+      background: #ffed4e;
+    }
+
+    .home-wrapper {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 30px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .user-info-display {
+      background: white;
+      padding: 50px;
+      width: 100%;
+      max-width: 1100px;
+      border-radius: 30px;
+      border: none;
+      margin: 0 auto 50px;
+      text-align: center;
+      box-sizing: border-box;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .user-info-display h1 {
+      margin: 0 0 12px 0;
+      color: #667eea;
+      font-size: 40px;
+      font-weight: 700;
+    }
+
+    .user-info-display p {
+      margin: 0 0 20px 0;
+      color: #999;
+      font-size: 15px;
+    }
+
+    .user-info-display h3 {
+      margin: 0;
+      color: #333;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .admin-badge {
+      display: inline-block;
+      background: #ffd700;
+      color: #333;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      margin: 0 auto;
+      max-width: 1100px;
+      padding: 0 20px;
+      box-sizing: border-box;
+      margin-bottom: 40px;
+    }
+
+    .menu-card {
+      background: #fff;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 30px;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .menu-card:hover {
+      border-color: #667eea;
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+      transform: translateY(-5px);
+    }
+
+    .menu-card-icon {
+      font-size: 48px;
+      margin-bottom: 15px;
+    }
+
+    .menu-card h2 {
+      font-size: 22px;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .menu-card p {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .menu-card-btn {
+      padding: 12px 24px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .menu-card-btn:hover {
+      background: #5568d3;
+    }
+
+    /* 모달 */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 40px;
+      border-radius: 10px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      color: #333;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 28px;
+      cursor: pointer;
+      color: #999;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-group p {
+      padding: 10px;
+      background: #f5f5f5;
+      border-radius: 5px;
+      margin: 0;
+    }
+
+    .form-group input[type="checkbox"] {
+      width: auto;
+      margin-right: 8px;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 30px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .modal-btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .modal-btn-primary:hover {
+      background: #5568d3;
+    }
+
+    .modal-btn-secondary {
+      background: #e0e0e0;
+      color: #333;
+    }
+
+    .modal-btn-secondary:hover {
+      background: #d0d0d0;
+    }
+
+    .success-message {
+      background: #d4edda;
+      color: #155724;
+      padding: 12px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+      display: none;
+    }
+
+    .success-message.show {
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .header-container {
+        top: 10px;
+        right: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .btn-admin, .btn-logout {
+        padding: 8px 15px;
+        font-size: 12px;
+      }
+
+      .home-wrapper {
+        padding: 20px 10px;
+      }
+
+      .user-info-display {
+        padding: 30px 20px;
+      }
+
+      .user-info-display h1 {
+        font-size: 28px;
+      }
+
+      .user-info-display h3 {
+        font-size: 18px;
+      }
+
+      .menu-grid {
+        grid-template-columns: 1fr;
+        padding: 0 10px;
+      }
+
+      .modal-content {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ✅ 로그인 확인 스크립트 (맨 처음) -->
+  <script>
+    const token = localStorage.getItem('token');
+    const user = localStorage.getItem('user');
+
+    if (!token || !user) {
+      window.location.href = '/login.html';
+    }
+  </script>
+
+  <!-- 헤더: 로그아웃 버튼 + 관리자 버튼 -->
+  <div class="header-container">
+    <button class="btn-logout" id="logoutBtn">로그아웃</button>
+  </div>
+
+  <div class="home-wrapper">
+    <!-- 홈 헤더 + 사용자 정보 -->
+    <div id="userInfoDisplay" class="user-info-display">
+      <h1>Mind-Buddy</h1>
+      <p>AI 기반 감정 인식 멘탈 케어 챗봇</p>
+      <h3 id="userGreeting">환영합니다!</h3>
+      <div id="adminBadgeContainer"></div>
+    </div>
+
+    <!-- 메뉴 카드 -->
+    <div class="menu-grid">
+      <!-- 챗봇 관리 카드 -->
+      <div class="menu-card">
+        <div class="menu-card-icon">🤖</div>
+        <h2>챗봇 관리</h2>
+        <p>챗봇의 목소리 설정 및 연결 관리</p>
+        <button class="menu-card-btn" id="chatbotMgrBtn">설정하기</button>
+      </div>
+
+      <!-- 대시보드 카드 -->
+      <div class="menu-card">
+        <div class="menu-card-icon">📊</div>
+        <h2>대시보드</h2>
+        <p>감정 기록 및 통계 보기</p>
+        <button class="menu-card-btn" onclick="window.location.href='/dashboard.html'">보기</button>
+      </div>
+
+      <!-- 회원정보 카드 -->
+      <div class="menu-card">
+        <div class="menu-card-icon">👤</div>
+        <h2>회원정보</h2>
+        <p>계정 정보 확인 및 수정</p>
+        <button class="menu-card-btn" id="userInfoBtn">관리</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 챗봇 관리 모달 -->
+  <div id="chatbotModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>챗봇 관리</h2>
+        <button class="modal-close" id="chatbotModalClose">&times;</button>
+      </div>
+
+      <form id="chatbotForm">
+        <div class="form-group">
+          <label for="voiceType">목소리 선택</label>
+          <select id="voiceType" required>
+            <option value="">선택하세요</option>
+            <option value="female">여성 목소리</option>
+            <option value="male">남성 목소리</option>
+            <option value="child">아이 목소리</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="voiceSpeed">말하기 속도</label>
+          <select id="voiceSpeed" required>
+            <option value="">선택하세요</option>
+            <option value="slow">느림</option>
+            <option value="normal">보통</option>
+            <option value="fast">빠름</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="botName">챗봇 이름</label>
+          <input type="text" id="botName" placeholder="예: 끼루" required />
+        </div>
+
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="enableSound" />
+            음성 응답 활성화
+          </label>
+        </div>
+
+        <div class="modal-buttons">
+          <button type="submit" class="modal-btn modal-btn-primary">저장</button>
+          <button type="button" class="modal-btn modal-btn-secondary" id="chatbotConnectBtn">
+            챗봇 연결하기
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 회원정보 모달 -->
+  <div id="userInfoModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>회원정보</h2>
+        <button class="modal-close" id="userInfoModalClose">&times;</button>
+      </div>
+
+      <div id="successMessage" class="success-message">비밀번호가 변경되었습니다!</div>
+
+      <div id="userDetailInfo"></div>
+
+      <div class="modal-buttons">
+        <button type="button" class="modal-btn modal-btn-secondary" id="userInfoModalClose2">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ✅ 사용자 정보 가져오기 및 관리자 버튼 추가
+    const userData = JSON.parse(localStorage.getItem('user'));
+    
+    if (userData) {
+      document.getElementById('userGreeting').textContent = `${userData.name}님, 환영합니다!`;
+
+      // 관리자인 경우 관리자 버튼 추가
+      if (userData.isAdmin) {
+        const headerContainer = document.querySelector('.header-container');
+        const adminBtn = document.createElement('button');
+        adminBtn.className = 'btn-admin';
+        adminBtn.id = 'adminPageBtn';
+        adminBtn.textContent = '⚙️ 관리자';
+        adminBtn.addEventListener('click', () => {
+          window.location.href = '/admin.html';
+        });
+        headerContainer.insertBefore(adminBtn, headerContainer.firstChild);
+
+        // 관리자 배지 추가
+        const badgeContainer = document.getElementById('adminBadgeContainer');
+        badgeContainer.innerHTML = '<div class="admin-badge">👑 관리자</div>';
+      }
+    }
+
+    // 챗봇 관리 모달
+    const chatbotModal = document.getElementById('chatbotModal');
+    const chatbotMgrBtn = document.getElementById('chatbotMgrBtn');
+    const chatbotModalClose = document.getElementById('chatbotModalClose');
+
+    chatbotMgrBtn.addEventListener('click', () => {
+      chatbotModal.classList.add('active');
+    });
+
+    chatbotModalClose.addEventListener('click', () => {
+      chatbotModal.classList.remove('active');
+    });
+
+    // 챗봇 설정 저장
+    document.getElementById('chatbotForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const settings = {
+        voiceType: document.getElementById('voiceType').value,
+        voiceSpeed: document.getElementById('voiceSpeed').value,
+        botName: document.getElementById('botName').value,
+        enableSound: document.getElementById('enableSound').checked,
+      };
+      localStorage.setItem('chatbotSettings', JSON.stringify(settings));
+      alert('챗봇 설정이 저장되었습니다!');
+      chatbotModal.classList.remove('active');
+    });
+
+    // 챗봇 연결
+    document.getElementById('chatbotConnectBtn').addEventListener('click', async () => {
+      const botName = document.getElementById('botName').value;
+      const token = localStorage.getItem('token');
+      const userData = JSON.parse(localStorage.getItem('user'));
+
+      if (!botName) {
+        alert('챗봇 이름을 입력하세요!');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/chatbot/register', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            email: userData.email,
+            chatbot_name: botName
+          })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          alert(`✅ "${botName}" 챗봇이 연결되었습니다!`);
+          localStorage.setItem('chatbotSettings', JSON.stringify({
+            botName: botName,
+            connectedDate: new Date().toISOString()
+          }));
+          chatbotModal.classList.remove('active');
+          document.getElementById('botName').value = '';
+        } else {
+          alert(data.message || '챗봇 연결 실패');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('챗봇 연결 중 오류가 발생했습니다.');
+      }
+    });
+
+    // 회원정보 모달
+    const userInfoModal = document.getElementById('userInfoModal');
+    const userInfoBtn = document.getElementById('userInfoBtn');
+    const userInfoModalClose = document.getElementById('userInfoModalClose');
+    const userInfoModalClose2 = document.getElementById('userInfoModalClose2');
+
+    userInfoBtn.addEventListener('click', () => {
+      const userData = JSON.parse(localStorage.getItem('user'));
+      document.getElementById('userDetailInfo').innerHTML = `
+        <div class="form-group">
+          <label>이메일</label>
+          <p>${userData.email}</p>
+        </div>
+        <div class="form-group">
+          <label>이름</label>
+          <p>${userData.name}</p>
+        </div>
+        <div class="form-group">
+          <label for="newPassword">새 비밀번호</label>
+          <input type="password" id="newPassword" placeholder="새 비밀번호 입력" />
+        </div>
+        <div class="form-group">
+          <label for="confirmPassword">비밀번호 확인</label>
+          <input type="password" id="confirmPassword" placeholder="비밀번호 확인" />
+        </div>
+        <button type="button" class="modal-btn modal-btn-primary" id="changePasswordBtn" style="width: 100%; margin-top: 10px;">
+          비밀번호 변경
+        </button>
+      `;
+
+      document.getElementById('changePasswordBtn').addEventListener('click', () => {
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (!newPassword || !confirmPassword) {
+          alert('비밀번호를 입력하세요!');
+          return;
+        }
+
+        if (newPassword !== confirmPassword) {
+          alert('비밀번호가 일치하지 않습니다!');
+          return;
+        }
+
+        if (newPassword.length < 6) {
+          alert('비밀번호는 6자 이상이어야 합니다!');
+          return;
+        }
+
+        const token = localStorage.getItem('token');
+
+        fetch('/api/auth/change-password', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+          },
+          body: JSON.stringify({ password: newPassword }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              document.getElementById('successMessage').classList.add('show');
+              setTimeout(() => {
+                document.getElementById('successMessage').classList.remove('show');
+              }, 3000);
+              document.getElementById('newPassword').value = '';
+              document.getElementById('confirmPassword').value = '';
+            } else {
+              alert(data.message || '비밀번호 변경 실패');
+            }
+          })
+          .catch((err) => console.error('Error:', err));
+      });
+
+      userInfoModal.classList.add('active');
+    });
+
+    userInfoModalClose.addEventListener('click', () => {
+      userInfoModal.classList.remove('active');
+    });
+
+    userInfoModalClose2.addEventListener('click', () => {
+      userInfoModal.classList.remove('active');
+    });
+
+    // ✅ 로그아웃
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      localStorage.removeItem('chatbotSettings');
+      window.location.href = '/index.html';
+    });
+
+    // 모달 외부 클릭하면 닫기
+    chatbotModal.addEventListener('click', (e) => {
+      if (e.target === chatbotModal) {
+        chatbotModal.classList.remove('active');
+      }
+    });
+
+    userInfoModal.addEventListener('click', (e) => {
+      if (e.target === userInfoModal) {
+        userInfoModal.classList.remove('active');
+      }
+    });
+  </script>
+</body>
+</html>
